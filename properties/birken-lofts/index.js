@@ -1,0 +1,59 @@
+import units from './units.json' with { type: 'json' };
+
+const basement = {
+  101: [54, 56, 'M0 0H110V105H101V194H99V290H157V327H68V214H0Z'],
+  103: [154, 56, 'M110 0H203V327H157V290H99V194H101V105H110Z'],
+  105: [254, 56, 'M203 0H306V327H203Z'],
+  107: [358, 56, 'M306 0H409V327H306Z'],
+};
+
+const first = {
+  101: [52, 58, 'M0 0H101V327H68V211H49V218H0Z'],
+  102: [58, 433, 'M0 365H255V434H215V458H108V501H116V543H0Z'],
+  103: [152, 58, 'M101 0H203V327H101Z'],
+  104: [254, 630, 'M0 543H116V501H108V458H215V434H255V365H306V416H287V459H306V687H0Z'],
+  105: [254, 58, 'M203 0H306V327H203Z'],
+  106: [357, 630, 'M306 365H352L389 401H397V443H409V687H306V459H287V416H306Z'],
+  107: [357, 58, 'M306 0H409V289H432V327H306Z'],
+  108: [460, 630, 'M397 401H512V687H409V443H397Z'],
+  109: [460, 58, 'M409 0H512V224H520V278H502V283H432V289H409Z'],
+  110: [563, 630, 'M512 401H563V271H614V469H639V550H614V687H512Z'],
+  111: [768, 58, 'M717 0H824V362H755V368H717Z'],
+  112: [714, 630, 'M614 323H678V378L707 408H752V487H824V687H614V550H639V469H614Z'],
+};
+
+const typical = {
+  201: [52, 58, 'M0 0H101V327H60V333H0Z'],
+  202: first[102],
+  203: first[103],
+  204: first[104],
+  205: first[105],
+  206: first[106],
+  207: [357, 58, 'M306 0H409V238H365V327H306Z'],
+  208: first[108],
+  209: [460, 58, 'M409 0H512V238H524V278H455V283H432V267H409Z'],
+  210: [563, 630, 'M512 401H535L571 365H614V687H512Z'],
+  211: [563, 58, 'M512 0H614V327H524V238H512Z'],
+  212: [666, 630, 'M614 365H717V401H711V424H717V563H699V587H709V687H614Z'],
+  213: [666, 58, 'M614 0H717V327H614Z'],
+  214: [768, 630, 'M717 365H752V487H824V687H709V587H699V563H717V424H711V401H717Z'],
+  215: [768, 58, 'M717 0H824V314H752V327H717Z'],
+};
+
+export const preset = {
+  levels: [basement, first, typical, typical, typical],
+  street: 'W ONTARIO ST',
+  alley: '20′ ALLEY',
+  amenities: [[335,604,'Fitness'], [521,492,'Lounge'], [714,611,'TV lounge'], [752,269,'Courtyard']],
+  plans: [...Object.keys(first), ...Object.keys(typical)],
+  mark: 'mark.svg', hero: 'ontario.webp',
+};
+
+export const seed = {
+  property: {
+    name: 'Birken Lofts', address: '401 W Ontario St, Chicago, IL',
+    website: 'https://birkenlofts.com/', contact: 'https://birkenlofts.com/#contact',
+    accent: '#a44930', floorCount: 4, plans: {}, maps: {},
+  },
+  units,
+};

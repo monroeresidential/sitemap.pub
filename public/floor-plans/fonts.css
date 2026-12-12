@@ -1,0 +1,12 @@
+@font-face {
+  font-family: BirkenSans;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/dm-sans.woff2') format('woff2');
+}
+@font-face {
+  font-family: BirkenSerif;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('./fonts/source-serif-4.woff2') format('woff2');
+}

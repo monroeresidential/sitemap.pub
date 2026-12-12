@@ -1,0 +1,9 @@
+/floor-plans/*
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+/floor-plans/properties/*
+  Cache-Control: public, max-age=86400
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-store
+  Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
