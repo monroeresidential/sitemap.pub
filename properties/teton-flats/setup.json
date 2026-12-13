@@ -1,0 +1,1451 @@
+{
+  "buildings": {
+    "100": [
+      [
+        64,
+        140
+      ],
+      [
+        164,
+        140
+      ],
+      [
+        164,
+        340
+      ],
+      [
+        64,
+        340
+      ]
+    ],
+    "70": [
+      [
+        262,
+        159
+      ],
+      [
+        354,
+        122
+      ],
+      [
+        429,
+        307
+      ],
+      [
+        337,
+        344
+      ]
+    ],
+    "40": [
+      [
+        563,
+        120
+      ],
+      [
+        656,
+        157
+      ],
+      [
+        581,
+        342
+      ],
+      [
+        488,
+        305
+      ]
+    ],
+    "10": [
+      [
+        756,
+        109
+      ],
+      [
+        856,
+        109
+      ],
+      [
+        856,
+        309
+      ],
+      [
+        756,
+        309
+      ]
+    ]
+  },
+  "floorCount": 2,
+  "outlines": {
+    "1": {
+      "110": [
+        [
+          64,
+          320
+        ],
+        [
+          294,
+          320
+        ],
+        [
+          294,
+          172
+        ],
+        [
+          218,
+          172
+        ],
+        [
+          218,
+          141
+        ],
+        [
+          64,
+          141
+        ]
+      ],
+      "109": [
+        [
+          294,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          448,
+          141
+        ],
+        [
+          371,
+          141
+        ],
+        [
+          371,
+          172
+        ],
+        [
+          294,
+          172
+        ]
+      ],
+      "108": [
+        [
+          602,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          448,
+          141
+        ],
+        [
+          525,
+          141
+        ],
+        [
+          525,
+          172
+        ],
+        [
+          602,
+          172
+        ]
+      ],
+      "107": [
+        [
+          602,
+          320
+        ],
+        [
+          755,
+          320
+        ],
+        [
+          755,
+          141
+        ],
+        [
+          678,
+          141
+        ],
+        [
+          678,
+          172
+        ],
+        [
+          602,
+          172
+        ]
+      ],
+      "106": [
+        [
+          755,
+          306
+        ],
+        [
+          832,
+          306
+        ],
+        [
+          832,
+          141
+        ],
+        [
+          755,
+          141
+        ]
+      ],
+      "101": [
+        [
+          64,
+          320
+        ],
+        [
+          294,
+          320
+        ],
+        [
+          294,
+          468
+        ],
+        [
+          218,
+          468
+        ],
+        [
+          218,
+          499
+        ],
+        [
+          64,
+          499
+        ]
+      ],
+      "102": [
+        [
+          294,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          448,
+          499
+        ],
+        [
+          371,
+          499
+        ],
+        [
+          371,
+          468
+        ],
+        [
+          294,
+          468
+        ]
+      ],
+      "103": [
+        [
+          602,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          448,
+          499
+        ],
+        [
+          525,
+          499
+        ],
+        [
+          525,
+          468
+        ],
+        [
+          602,
+          468
+        ]
+      ],
+      "104": [
+        [
+          602,
+          320
+        ],
+        [
+          755,
+          320
+        ],
+        [
+          755,
+          499
+        ],
+        [
+          678,
+          499
+        ],
+        [
+          678,
+          468
+        ],
+        [
+          602,
+          468
+        ]
+      ],
+      "105": [
+        [
+          755,
+          334
+        ],
+        [
+          832,
+          334
+        ],
+        [
+          832,
+          499
+        ],
+        [
+          755,
+          499
+        ]
+      ]
+    },
+    "2": {
+      "210": [
+        [
+          64,
+          320
+        ],
+        [
+          294,
+          320
+        ],
+        [
+          294,
+          172
+        ],
+        [
+          218,
+          172
+        ],
+        [
+          218,
+          141
+        ],
+        [
+          64,
+          141
+        ]
+      ],
+      "209": [
+        [
+          294,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          448,
+          141
+        ],
+        [
+          371,
+          141
+        ],
+        [
+          371,
+          172
+        ],
+        [
+          294,
+          172
+        ]
+      ],
+      "208": [
+        [
+          602,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          448,
+          141
+        ],
+        [
+          525,
+          141
+        ],
+        [
+          525,
+          172
+        ],
+        [
+          602,
+          172
+        ]
+      ],
+      "207": [
+        [
+          602,
+          320
+        ],
+        [
+          755,
+          320
+        ],
+        [
+          755,
+          141
+        ],
+        [
+          678,
+          141
+        ],
+        [
+          678,
+          172
+        ],
+        [
+          602,
+          172
+        ]
+      ],
+      "106": [
+        [
+          755,
+          306
+        ],
+        [
+          832,
+          306
+        ],
+        [
+          832,
+          141
+        ],
+        [
+          755,
+          141
+        ]
+      ],
+      "201": [
+        [
+          64,
+          320
+        ],
+        [
+          294,
+          320
+        ],
+        [
+          294,
+          468
+        ],
+        [
+          218,
+          468
+        ],
+        [
+          218,
+          499
+        ],
+        [
+          64,
+          499
+        ]
+      ],
+      "202": [
+        [
+          294,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          448,
+          499
+        ],
+        [
+          371,
+          499
+        ],
+        [
+          371,
+          468
+        ],
+        [
+          294,
+          468
+        ]
+      ],
+      "203": [
+        [
+          602,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          448,
+          499
+        ],
+        [
+          525,
+          499
+        ],
+        [
+          525,
+          468
+        ],
+        [
+          602,
+          468
+        ]
+      ],
+      "204": [
+        [
+          602,
+          320
+        ],
+        [
+          755,
+          320
+        ],
+        [
+          755,
+          499
+        ],
+        [
+          678,
+          499
+        ],
+        [
+          678,
+          468
+        ],
+        [
+          602,
+          468
+        ]
+      ],
+      "105": [
+        [
+          755,
+          334
+        ],
+        [
+          832,
+          334
+        ],
+        [
+          832,
+          499
+        ],
+        [
+          755,
+          499
+        ]
+      ]
+    }
+  },
+  "units": [
+    {
+      "building": "100",
+      "number": "1",
+      "slot": "105",
+      "floor": 1,
+      "plan": "type-3",
+      "beds": 1,
+      "baths": 1,
+      "area": 622,
+      "duplex": true,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "2",
+      "slot": "104",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "3",
+      "slot": "103",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "4",
+      "slot": "102",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "5",
+      "slot": "101",
+      "floor": 1,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "6",
+      "slot": "110",
+      "floor": 1,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "7",
+      "slot": "109",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "8",
+      "slot": "108",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "9",
+      "slot": "107",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "10",
+      "slot": "106",
+      "floor": 1,
+      "plan": "type-3",
+      "beds": 1,
+      "baths": 1,
+      "area": 622,
+      "duplex": true,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "11",
+      "slot": "204",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "12",
+      "slot": "203",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "13",
+      "slot": "202",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "14",
+      "slot": "201",
+      "floor": 2,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "15",
+      "slot": "210",
+      "floor": 2,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "16",
+      "slot": "209",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "17",
+      "slot": "208",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "100",
+      "number": "18",
+      "slot": "207",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "19",
+      "slot": "105",
+      "floor": 1,
+      "plan": "type-3",
+      "beds": 1,
+      "baths": 1,
+      "area": 622,
+      "duplex": true,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "20",
+      "slot": "104",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "21",
+      "slot": "103",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "22",
+      "slot": "102",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "23",
+      "slot": "101",
+      "floor": 1,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "24",
+      "slot": "110",
+      "floor": 1,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "25",
+      "slot": "109",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "26",
+      "slot": "108",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "27",
+      "slot": "107",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "28",
+      "slot": "106",
+      "floor": 1,
+      "plan": "type-3",
+      "beds": 1,
+      "baths": 1,
+      "area": 622,
+      "duplex": true,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "29",
+      "slot": "204",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "30",
+      "slot": "203",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "31",
+      "slot": "202",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "32",
+      "slot": "201",
+      "floor": 2,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "33",
+      "slot": "210",
+      "floor": 2,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "34",
+      "slot": "209",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "35",
+      "slot": "208",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "70",
+      "number": "36",
+      "slot": "207",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "37",
+      "slot": "105",
+      "floor": 1,
+      "plan": "type-3",
+      "beds": 1,
+      "baths": 1,
+      "area": 622,
+      "duplex": true,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "38",
+      "slot": "104",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "39",
+      "slot": "103",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "40",
+      "slot": "102",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "41",
+      "slot": "101",
+      "floor": 1,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "42",
+      "slot": "110",
+      "floor": 1,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "43",
+      "slot": "109",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "44",
+      "slot": "108",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "45",
+      "slot": "107",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "46",
+      "slot": "106",
+      "floor": 1,
+      "plan": "type-3",
+      "beds": 1,
+      "baths": 1,
+      "area": 622,
+      "duplex": true,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "47",
+      "slot": "204",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "48",
+      "slot": "203",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "49",
+      "slot": "202",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "50",
+      "slot": "201",
+      "floor": 2,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "51",
+      "slot": "210",
+      "floor": 2,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "52",
+      "slot": "209",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "53",
+      "slot": "208",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "40",
+      "number": "54",
+      "slot": "207",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "55",
+      "slot": "105",
+      "floor": 1,
+      "plan": "type-3",
+      "beds": 1,
+      "baths": 1,
+      "area": 622,
+      "duplex": true,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "56",
+      "slot": "104",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "57",
+      "slot": "103",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "58",
+      "slot": "102",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "59",
+      "slot": "101",
+      "floor": 1,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "60",
+      "slot": "110",
+      "floor": 1,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "61",
+      "slot": "109",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "62",
+      "slot": "108",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "63",
+      "slot": "107",
+      "floor": 1,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "64",
+      "slot": "106",
+      "floor": 1,
+      "plan": "type-3",
+      "beds": 1,
+      "baths": 1,
+      "area": 622,
+      "duplex": true,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "65",
+      "slot": "204",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "66",
+      "slot": "203",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "67",
+      "slot": "202",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "68",
+      "slot": "201",
+      "floor": 2,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "69",
+      "slot": "210",
+      "floor": 2,
+      "plan": "type-1",
+      "beds": 2,
+      "baths": 2,
+      "area": 980,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "70",
+      "slot": "209",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "71",
+      "slot": "208",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    },
+    {
+      "building": "10",
+      "number": "72",
+      "slot": "207",
+      "floor": 2,
+      "plan": "type-2",
+      "beds": 1,
+      "baths": 1,
+      "area": 640,
+      "duplex": false,
+      "visible": true
+    }
+  ],
+  "accent": "#5a705a",
+  "palette": {
+    "accent-hover": "#4a5d4a",
+    "paper": "#f1efec",
+    "ink": "#17171a",
+    "line": "#e2ddd4",
+    "beds-1": "#b6c5b2",
+    "beds-2": "#bfa37c"
+  },
+  "plans": {
+    "type-1": "Type 1",
+    "type-2": "Type 2",
+    "type-3": "Type 3 \u00b7 Duplex"
+  }
+}

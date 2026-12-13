@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { validTetonUnit } from './public/floor-plans/listings.js';
 import { catalogKey, directory, mediaId, mediaKey, permissions, primary, published, readCatalog, validProperty, validatePublication } from './properties.js';
 
 const privateHeaders = { 'Cache-Control': 'private, no-store' };
@@ -26,24 +27,31 @@ function error(message, status) {
   return Response.json({ error: message }, { status, headers: privateHeaders });
 }
 
-async function publish(request, bucket, id, catalog) {
+async function save(request, bucket, id, catalog, unpublished) {
   const create = request.method === 'POST';
   if (request.headers.get('Content-Type') !== 'application/json') return error('Expected JSON.', 415);
   if (create && catalog) return error('This property URL is already in use.', 409);
+  if (!create && unpublished && !catalog.unpublished) return error('This property has already launched. Reload before editing.', 409);
   const version = request.headers.get('If-Match');
-  const conflict = () => error('Another editor published changes. Export your draft and reload.', 409);
+  const conflict = () => error('Another editor saved changes. Export your draft and reload.', 409);
   if (!create && version !== catalog.version) return conflict();
   const body = await request.text();
   if (body.length > 400000) return error('Catalog too large.', 413);
   let data;
   try {
-    data = await validatePublication(bucket, id, JSON.parse(body), catalog?.property);
+    data = await validatePublication(bucket, id, JSON.parse(body), catalog?.property, unpublished);
+    if (catalog?.unpublished && !unpublished && !data.units.some(unit => unit.visible)) {
+      return error('Add at least one visible unit before launching.', 400);
+    }
+    if (id === 'teton-flats' && !unpublished && !data.units.every(validTetonUnit)) {
+      return error('Use unit numbers 1–72 without leading zeros in the correct buildings.', 400);
+    }
   } catch (reason) {
     return error(reason.message, 400);
   }
   const onlyIf = new Headers(create || version === '"initial"' ? { 'If-None-Match': '*' } : { 'If-Match': version });
   const stored = await bucket.put(catalogKey(id), JSON.stringify(data), {
-    onlyIf, customMetadata: { name: data.property.name },
+    onlyIf, customMetadata: { name: data.property.name, status: unpublished ? 'draft' : 'live' },
   });
   if (!stored) return conflict();
   return Response.json({ version: stored.httpEtag }, { headers: privateHeaders });
@@ -69,7 +77,7 @@ async function upload(request, bucket, id) {
 async function imageResponse(bucket, catalog, filename, admin) {
   const file = filename.replace(/(-small)?\.webp$/, '');
   const property = admin ? catalog.property : published(catalog).property;
-  if (!mediaId.test(file) || (!admin && !property.plans[file] && !Object.values(property.maps).includes(file))) return error('Unknown image.', 404);
+  if (!mediaId.test(file) || (!admin && !property.plans[file] && property.logo !== file && property.site !== file && !Object.values(property.maps).includes(file))) return error('Unknown image.', 404);
   const object = await bucket.get(mediaKey(property.id, filename));
   if (!object) return error('Unknown image.', 404);
   return new Response(object.body, { headers: {
@@ -91,7 +99,7 @@ export default {
     if (path === '/admin/properties' && reading) {
       return Response.json({ manager: access.manager, properties: await directory(bucket, access) }, { headers: privateHeaders });
     }
-    const match = path.match(/^\/(?:admin|api)\/properties\/([^/]+)\/(catalog\.json|media|media\/[a-f0-9-]+(?:-small)?\.webp)$/);
+    const match = path.match(/^\/(?:admin|api)\/properties\/([^/]+)\/(catalog\.json|draft\.json|media|media\/[a-f0-9-]+(?:-small)?\.webp)$/);
     if (match) {
       const [,id, action] = match;
       if (!validProperty(id)) return error('Choose a different property URL.', 400);
@@ -99,11 +107,11 @@ export default {
       const catalog = await readCatalog(bucket, id);
       if (admin && action === 'catalog.json' && request.method === 'POST') {
         if (!access.manager) return error('Portfolio administrator access required.', 403);
-        return publish(request, bucket, id, catalog);
+        return save(request, bucket, id, catalog, true);
       }
-      if (!catalog) return error('Unknown property.', 404);
+      if (!catalog || (!admin && catalog.unpublished)) return error('Unknown property.', 404);
       if (!reading) {
-        if (action === 'catalog.json' && request.method === 'PUT') return publish(request, bucket, id, catalog);
+        if (['catalog.json','draft.json'].includes(action) && request.method === 'PUT') return save(request, bucket, id, catalog, action === 'draft.json');
         if (action === 'media' && request.method === 'POST') return upload(request, bucket, id);
         return error('Method not allowed.', 405);
       }
@@ -117,7 +125,10 @@ export default {
     if (route && validProperty(route[2])) {
       const id = route[2];
       if (admin && !access.allows(id)) return error('Property access required.', 403);
-      if (id !== primary && !await bucket.head(catalogKey(id))) return error('Unknown property.', 404);
+      if (id !== primary) {
+        const entry = await bucket.head(catalogKey(id));
+        if (!entry || (!admin && entry.customMetadata?.status === 'draft')) return error('Unknown property.', 404);
+      }
       if (!path.endsWith('/')) return Response.redirect(new URL(`${path}/${url.search}`,url), 302);
       return env.ASSETS.fetch(new URL(admin ? '/admin/' : '/',url));
     }

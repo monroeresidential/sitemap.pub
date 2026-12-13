@@ -6,6 +6,7 @@
   "keep_vars": true,
   "routes": [{ "pattern": "sitemap.pub", "custom_domain": true }],
   "main": "worker.js",
+  "build": { "command": "node tools/admin-assets.js", "watch_dir": "tools/admin-assets.js" },
   "compatibility_date": "2026-10-01",
   "assets": {
     "directory": "./public",

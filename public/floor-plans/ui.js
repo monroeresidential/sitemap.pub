@@ -1,7 +1,7 @@
 export const asset = path => new URL(path, import.meta.url).href;
 export const escapeHTML = text => String(text).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export const propertyAsset = (property, path) => asset(`properties/${property.id}/${path}`);
-export const media = (property, file, admin = false) => asset(`../${admin ? 'admin' : 'api'}/properties/${property.id}/media/${file}.webp`);
+export const media = (property, file, admin = false) => asset(`../${admin || property.adminPreview ? 'admin' : 'api'}/properties/${property.id}/media/${file}.webp`);
 export const bedrooms = ['Studio', '1 Bed', '2 Beds', '3 Beds', '4 Beds'];
 export const areaLabel = unit => `${unit.area.toLocaleString('en-US')} sq ft`;
 export const bathLabel = unit => `${unit.baths} Bath${unit.baths === 1 ? '' : 's'}`;
@@ -47,5 +47,6 @@ export function icon(name, size = 20) {
 
 export function brand(property) {
   const mark = property.preset?.mark;
-  return `<a class="brand" href="${escapeHTML(property.website)}">${mark ? `<img src="${propertyAsset(property, mark)}" alt="" width="44" height="40">` : ''}${escapeHTML(property.name)}</a>`;
+  const image = mark ? propertyAsset(property,mark) : property.logo && media(property,property.logo);
+  return `<a class="brand" ${property.website ? `href="${escapeHTML(property.website)}"` : ''}>${image ? `<img src="${image}" alt="" width="44" height="40">` : ''}${escapeHTML(property.name)}</a>`;
 }

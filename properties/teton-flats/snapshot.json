@@ -1,0 +1,18 @@
+{
+  "name": "Teton Flats",
+  "address": "100 Homestead Road, Victor, ID 83455",
+  "website": "https://tetonflats.com/",
+  "contact": "https://tetonflats.com/contact",
+  "contactUnits": false,
+  "logo": "71577f3f-1d0f-41fe-8fb2-9ec563afba91",
+  "site": "fa0d93f2-513e-48dd-a8de-2feef9bd56ea",
+  "maps": {
+    "1": "eaf8d60f-b6c2-48bc-a300-c5f327e194e7",
+    "2": "bdd3ae0a-ea6d-48be-8d48-a376cf3637f2"
+  },
+  "planIds": {
+    "type-1": "dc490b8a-e1c0-47a7-b686-d83c5d70e094",
+    "type-2": "04749e1c-eefb-41f0-86b3-d01d5964d4f9",
+    "type-3": "649482fa-71c1-4255-9d02-fe25fa83b715"
+  }
+}

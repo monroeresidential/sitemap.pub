@@ -1,14 +1,23 @@
 # Sitemap.pub
 
-One Cloudflare Worker serves hosted floor-plan pages, an embeddable web component, and a portfolio admin. Catalogs are manually published snapshots. There is no rental feed, price field, or booking integration.
+One Cloudflare Worker serves hosted floor-plan pages, an embeddable web component, and a portfolio admin. Each property has its own catalog and artwork. Birken Lofts stays static. Teton Flats supplements its published plans with live leasing listings; rents are not stored in the catalog.
 
 ## Run locally
 
-Use Node 22.19+ and npm. Run `npm ci`, then `npm run dev`.
+Use Node 22.19+ and npm. To run both properties from a fresh checkout:
+
+```sh
+npm ci
+npm run seed:local
+npm run dev
+```
+
+Birken Lofts is bundled with the Worker. `npm run seed:local` restores the checked-in Teton Flats snapshot to Wrangler's **local** R2 bucket. It skips an existing catalog, including a private draft. Run it before starting the dev server. It does not change production.
 
 | View | Local path on `http://127.0.0.1:8787` |
 | --- | --- |
-| Hosted page with property header | `/birken-lofts/` |
+| Birken Lofts | `/birken-lofts/` |
+| Teton Flats | `/teton-flats/` |
 | Plugin only | `/birken-lofts/?embed` |
 | Unit manager | `/admin/birken-lofts/` |
 | Property switcher | `/admin/` |
@@ -34,11 +43,48 @@ Hearts toggle the property’s saved unit numbers in this browser (`floor-plans:
 
 ## Manage properties
 
-1. At `/admin/`, portfolio administrators can use **New property**. Choose a permanent lowercase slug, address, website, contact URL, floor count, and an accent with good white-text contrast. Creation immediately reserves `/<slug>/` and creates an empty catalog. The service root currently redirects to Birken Lofts.
-2. **Upload floor map** takes a whole-floor image for a selected floor. Use a north-up, clean PNG, JPEG or WebP without unit labels. Floors without a map display a list. New properties use clickable pins; Birken Lofts uses its own traced footprints and fixed floor geometry instead.
-3. **Add unit** or **Edit** lets you select an existing drawing or upload a cropped drawing, then set unit number, beds, baths, square footage, entry floor, duplex status and visibility. Choose a traced map position at Birken, or click to place a pin on an uploaded map. A unit with no position still appears in the list. Uploaded plan images are fit, not stretched, to 1800×1800 with 320×320 previews. Uploads require a browser with WebP export.
-4. **Save to draft** updates this tab only. **Publish changes** saves settings, maps, plans and units together. **Discard** reloads the last snapshot in the tab. Export before leaving the page. **Import JSON** replaces only unit rows and requires the corresponding plans to exist on that property. An exported draft references media; it is not a backup of the image files. Concurrent edits are checked by catalog version before publishing.
-5. **Link & embed** provides the per-property URL, copyable code, and plugin preview. In local development, preview links use the local server, but the copyable snippet targets production. Every property uses the same script; only `property` changes.
+1. At `/admin/`, portfolio administrators can use **New property** to reserve a permanent lowercase slug and create a private draft. Until **Publish property**, the visitor URL, public catalog and public media routes return 404. Open `/admin/<slug>/` to resume setup.
+2. **Floor maps** accepts PDF, PNG, JPEG and WebP. Crop each page, assign a floor and trace unit outlines, or place pins when editing units. Copy a repeated floor to reuse its artwork and outlines, not its units. Birken uses fixed map geometry. Floors without maps use a list. For a prepared package, use **Import folder** on an empty draft instead.
+3. **Unit plans** stores each layout once. Crop away labels and key maps. PDF pages render in the browser; only processed artwork is uploaded. Plan images fit without stretching into 1800×1800 WebPs with 320×320 previews. Uploads require a browser with WebP export.
+4. **Units** lets you add or edit units individually or append a UTF-8 CSV. Required columns are `number,floor,plan,beds,baths,area`; optional columns are `duplex,visible,slot,building`. Match `plan` to the library name and supply `building` for multi-building sites. A duplex can occupy the same slot on two consecutive maps while keeping one inventory row.
+5. **Review** previews the current draft. Set the address, HTTPS website and contact URL, verify unit positions and visibility, then publish. **Link & embed** gives the public URL and embed snippet. Local previews use the dev server but copied snippets target production. Every property uses the same script; only `property` changes.
+
+**Save to draft** in a dialog updates the current tab. Use **Save draft** in the bottom bar to persist a new property's setup privately in R2. On already published properties, edits stay in the tab until **Publish changes**. **Discard** restores the last saved snapshot. Saves check the catalog version to prevent concurrent overwrites. **Export draft** references media rather than backing it up. **Import JSON** replaces only unit rows and requires the corresponding plans on that property.
+
+## Public property snapshots
+
+- [Birken Lofts](properties/birken-lofts/) has its starting catalog and geometry in Git, with [artwork](public/floor-plans/properties/birken-lofts/) bundled as static assets.
+- [Teton Flats](properties/teton-flats/) contains the importable `setup.json`, site plan, logo, floor maps, unit drawings and thumbnails. `snapshot.json` records the public property settings and maps those files to their published media IDs for local restoration.
+
+Publishing in the admin updates R2, not Git. When adding or updating a property, commit its reviewed public inventory and referenced artwork together. Keep hidden units, private drafts, source PDFs, CAD files and `.wrangler/` state out of this public repository. The snapshots do not include changing rents or availability.
+
+## Teton Flats
+
+To restore into an empty environment through the admin, use **Import folder** with `properties/teton-flats/` after creating the draft below. No drawing tools are needed. The admin assigns new media IDs; it does not use `snapshot.json` or replace an existing property.
+
+To regenerate drawings instead, with `cadcraft-cli` on your path run `uv run --with resvg-py --with pillow python tools/teton.py` from the repo root. It creates `var/teton-flats-marketing.zip` and the unpacked `var/teton-flats/` directory. `cad/` contains layered DXFs and SVGs. Generated files are local, not deployed with the Worker.
+
+1. Create `teton-flats` with name **Teton Flats**, address **100 Homestead Road, Victor, ID 83455**, website `https://tetonflats.com/` and contact `https://tetonflats.com/contact`. Leave contact unit sharing off. **Import folder** expects the folder directly containing `setup.json`. It keeps the property's identity and links, sets two entry floors and applies Teton's sage accent (`#5a705a`) and supporting colors. Save the private draft and review it at `/admin/teton-flats/#review`.
+2. The site runs west to east. In each building, number clockwise from the southwest duplex on the ground floor, then clockwise around the eight upstairs flats. The two south duplexes appear on both maps but each has one inventory row. Homestead Road is on the right of the floor maps.
+
+| Homestead Rd building | Ground floor | Upstairs flats | Duplexes on both maps |
+| --- | --- | --- | --- |
+| 100 | 1–10 | 11–18 | 1, 10 |
+| 70 | 19–28 | 29–36 | 19, 28 |
+| 40 | 37–46 | 47–54 | 37, 46 |
+| 10 | 55–64 | 65–72 | 55, 64 |
+
+Use the unpadded leasing number `1`–`72` as `number`, not a building prefix or the internal drawing `slot`. The building address is stored separately in `building`. Publication checks numbers against the building ranges. The drawings are illustrative; verify the proposed upstairs duplex laundry position before launch.
+
+Prepared packages can supply an optional `accent` and `palette` in `setup.json`. Palette keys are `paper`, `ink`, `line`, `accent-hover` and `beds-0` through `beds-4` (map and legend). Use `#rrggbb` values. Omitted colors keep their defaults. To include a logo, place a square `logo.webp` beside `setup.json` before packaging. Import keeps an existing property logo.
+
+### Live availability
+
+Only the `teton-flats` slug with the Teton website loads `GET https://tetonflats.com/api/listings` on component load. The [API schema](https://tetonflats.com/api/openapi.json) describes the public AppFolio-backed response. The browser requests it without credentials. Allow `https://tetonflats.com` in the embedding page's `connect-src` policy. If the request fails or times out the plans still work and visitors can go directly to the availability page.
+
+Building buttons and site markers count matched listings across both floors after bedroom, bathroom and area filters. Each duplex counts once. Select a building to see its floor maps; the floor switch changes only the map, not the building's results. With a valid feed, **Available only** starts checked. Uncheck it to browse the full inventory. An absent listing is not proof that a home is leased.
+
+Cards show monthly `market_rent`, move-in timing and lease takeovers identified in the title. Open a unit for its canonical `detail_url`. Listings must match the unit number from the URL, beds, baths and square footage. The feed does not supply floor positions or all 72 units. Do not assign listings by order, price or layout alone.
 
 ## Configure Cloudflare
 

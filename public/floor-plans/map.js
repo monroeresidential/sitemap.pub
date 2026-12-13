@@ -1,11 +1,13 @@
 import { describe, escapeHTML, icon, media, propertyAsset } from './ui.js';
-import { levelName } from './catalog.js';
+import { buildingIds, levelName } from './catalog.js';
 
-function residence([column, row, path], unit) {
+function residence([column, row, path, span], unit, offer) {
   if (!unit) return `<path class="unlisted" d="${path}"/>`;
-  const size = Math.min(28, 104 / unit.number.length);
-  return `<g role="button" tabindex="0" class="footprint beds-${unit.beds} ${unit.number.length <= 3 ? 'short' : ''}" data-open="${unit.number}" aria-label="Unit ${unit.number}, ${describe(unit)}">
+  const size = Math.min(28, (span ? span * 1.28 : 104) / unit.number.length);
+  const label = offer ? `, ${offer.price}, ${escapeHTML(offer.status)}` : '';
+  return `<g role="button" tabindex="0" class="footprint beds-${unit.beds} ${span ? 'traced' : unit.number.length <= 3 ? 'short' : ''} ${offer ? 'offered' : ''}" data-open="${unit.number}" aria-label="Unit ${unit.number}, ${describe(unit)}${label}">
     <path d="${path}"/>
+    ${offer ? `<circle cx="${column}" cy="${row}" r="32"/>` : ''}
     <text x="${column}" y="${row}" dy=".35em" font-size="${size}">${unit.number}</text>
   </g>`;
 }
@@ -29,21 +31,47 @@ function sitePlan(property, floor, units) {
     </g>`;
 }
 
-function uploadedMap(property, floor, units) {
+function polygon(points) {
+  const columns = points.map(point => point[0]);
+  const rows = points.map(point => point[1]);
+  const center = values => (Math.min(...values) + Math.max(...values)) / 2;
+  return [center(columns),center(rows),`M${points.join('L')}Z`,Math.max(...columns)-Math.min(...columns)];
+}
+
+function overview(property, counts, offers) {
+  const blocks = buildingIds(property).map(id => {
+    const [column,row,path] = polygon(property.buildings[id]);
+    const count = counts.get(id) ?? 0;
+    const label = offers ? `${count} available` : `${count} ${count === 1 ? 'unit' : 'units'}`;
+    const marker = offers ? `<rect x="${column-48}" y="${row-33}" width="96" height="66" rx="13"/>
+      <text x="${column}" y="${row-11}" dy=".35em" font-size="${Math.min(30,110/id.length)}">${id}</text>
+      <text x="${column}" y="${row+16}" dy=".35em" font-size="21">${count} avail.</text>` :
+      `<circle cx="${column}" cy="${row}" r="36"/><text x="${column}" y="${row}" dy=".35em" font-size="${Math.min(36,90/id.length)}">${id}</text>`;
+    return `<g class="block" role="button" data-building="${id}" tabindex="0" aria-label="Building ${id}, ${label}">
+      <path d="${path}"/>${marker}</g>`;
+  });
+  return `<image href="${media(property,property.site)}" width="960" height="640"/>${blocks.join('')}`;
+}
+
+function uploadedMap(property, floor, units, offers) {
   const pins = units.filter(unit => unit.slot).map(unit => {
+    const offer = offers?.get(unit.number);
+    const points = property.outlines?.[floor]?.[unit.slot];
+    if (points) return residence(polygon(points), unit, offer);
     const [column, row] = unit.slot.split(',').map(Number);
     const width = unit.number.length > 3 ? 104 : 80;
-    return residence([column, row, `M${column-width/2} ${row-25}h${width}v50h-${width}Z`], unit);
+    return residence([column, row, `M${column-width/2} ${row-25}h${width}v50h-${width}Z`], unit, offer);
   });
   return `<image href="${media(property,property.maps[floor])}" width="960" height="640"/>${pins.join('')}`;
 }
 
-export function building(property, floor, units) {
+export function building(property, floor, units, siteCounts, offers) {
+  const site = !!siteCounts;
   const custom = property.preset?.levels[floor];
-  const landscape = custom ? sitePlan(property, floor, units) : uploadedMap(property, floor, units);
+  const landscape = site ? overview(property,siteCounts,offers) : custom ? sitePlan(property, floor, units) : uploadedMap(property, floor, units, offers);
   const categories = [...new Set(units.map(unit => unit.beds))].sort();
   return `<div class="map-scene">
-    <svg class="drawing" viewBox="0 0 960 ${custom ? 690 : 640}" role="group" aria-label="${levelName(floor)} unit map">
+    <svg class="drawing" viewBox="0 0 960 ${custom ? 690 : 640}" role="group" aria-label="${site ? 'Site plan' : `${levelName(floor)} unit map`}">
       <g class="landscape">${landscape}</g>
     </svg>
     ${custom ? `<svg class="north" viewBox="0 0 40 60" aria-label="North" role="img">
@@ -62,7 +90,9 @@ export function building(property, floor, units) {
     <div class="map-caption" hidden></div>
   </div>
   <div class="legend">
-    ${categories.map(beds => `<span class="beds-${beds}">${beds ? `${beds} Bedroom${beds === 1 ? '' : 's'}` : 'Studio'}</span>`).join('')}
+    ${!site && !units.length ? 'No matching units on this floor' : ''}
+    ${!site && units.some(unit => offers?.has(unit.number)) ? '<span class="offered">Available</span>' : ''}
+    ${site ? 'Choose a building to see its floor plan' : categories.map(beds => `<span class="beds-${beds}">${beds ? `${beds} Bedroom${beds === 1 ? '' : 's'}` : 'Studio'}</span>`).join('')}
     ${custom ? '<span class="other">Common area</span>' : ''}
   </div>`;
 }
@@ -91,7 +121,7 @@ export function enableZoom(container) {
   plus.onclick = () => move(null, .5);
   minus.onclick = () => move(null, -.5);
   for (const button of pan.children) button.onclick = () => move(button.dataset.pan);
-  for (const shape of container.querySelectorAll('.footprint')) {
+  for (const shape of container.querySelectorAll('.footprint, .block')) {
     shape.onfocus = () => {
       if (zoom === 1 || !shape.matches(':focus-visible')) return;
       const center = shape.querySelector('text');

@@ -7,6 +7,8 @@
     <title>Unit manager | Sitemap.pub</title>
     <link rel="stylesheet" href="/floor-plans/fonts.css">
     <link rel="stylesheet" href="/admin/admin.css">
+    <link rel="stylesheet" href="/admin/setup.css">
+    <script defer src="/admin/vendor/papaparse.min.js"></script>
     <script type="module" src="/admin/admin.js"></script>
   </head>
   <body>
@@ -17,13 +19,47 @@
     </div></header>
     <main class="wrap">
       <div class="heading">
-        <div><p class="kicker" id="property-name">Floor plans / Admin</p><h1>Unit manager</h1></div>
+        <div><p class="kicker" id="property-name">Floor plans / Admin</p><h1 id="title">Unit manager</h1></div>
         <button class="primary" id="add" disabled><span data-icon="plus"></span>Add unit</button>
       </div>
       <p id="message" role="status">Loading units…</p>
       <div id="workspace" hidden>
         <div class="controls"><button id="settings">Property settings</button><button id="embed">Link &amp; embed</button>
-          <button id="map-upload" hidden>Upload floor map</button></div>
+          <button id="setup" hidden>Property setup</button><button id="map-upload" hidden>Upload floor map</button></div>
+        <nav id="steps" aria-label="Property setup" hidden>
+          <button data-step="maps">1. Floor maps</button><button data-step="plans">2. Unit plans</button>
+          <button data-step="units">3. Units</button><button data-step="review">4. Review</button>
+        </nav>
+        <section id="maps" class="setup-section" hidden>
+          <div class="intro" id="kit" hidden><div><h2>Prepared property package</h2><p>Have a CAD export with setup.json? Choose its unzipped folder to load the site, maps, plans and unit draft together.</p></div>
+            <button id="load-kit">Import folder</button><input type="file" webkitdirectory multiple id="kit-folder" hidden></div>
+          <p id="kit-report" role="status"></p>
+          <div class="intro" id="site-art" hidden><div><h2>Site plan</h2><p id="buildings-note"></p></div><img id="site-image" alt="Site plan"></div>
+          <div class="intro"><div><h2>Whole-floor maps</h2><p>Start with a north-up drawing of each level. Crop out the sheet border and labels. Floors without a map use a list.</p></div>
+            <button class="primary" id="add-maps"><span data-icon="plus"></span>Import maps</button></div>
+          <div class="gallery" id="floor-gallery"></div>
+        </section>
+        <section id="plans" class="setup-section" hidden>
+          <div class="intro"><div><h2>Unit plan library</h2><p>Upload each layout once. Crop out unit facts and key maps. Use the plan name in your unit spreadsheet.</p></div>
+            <button class="primary" id="add-plans"><span data-icon="plus"></span>Import plans</button></div>
+          <div class="gallery" id="plan-gallery"></div>
+        </section>
+        <input type="file" id="drawings" multiple accept="application/pdf,image/png,image/webp,image/jpeg" hidden>
+        <section id="review" class="setup-section" hidden>
+          <div class="intro"><div><h2>Review &amp; publish</h2><p id="review-url"></p></div><button id="review-settings">Edit property details</button></div>
+          <div class="launch-box">
+            <div><strong id="summary"></strong><p id="checks" role="status"></p></div>
+            <div class="logo-actions"><img id="logo" alt="Property logo" width="48" height="48" hidden><button id="add-logo">Upload logo</button><button id="clear-logo" hidden>Remove logo</button>
+              <input id="logo-file" type="file" accept="image/png,image/webp,image/jpeg" hidden></div>
+          </div>
+          <div id="site-preview"></div>
+        </section>
+        <div id="units">
+        <section id="inventory" class="intro" hidden>
+          <div><h2>Unit inventory</h2><p>Add units individually or append a UTF-8 CSV. Plan names must match the library. Matching outlines are assigned automatically.</p></div>
+          <div><button id="template">CSV template</button> <button id="csv">Import CSV</button><input id="csv-file" type="file" accept=".csv,text/csv" hidden></div>
+        </section>
+        <p id="inventory-result" role="status"></p>
         <section class="bar" aria-label="Filters">
           <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Find unit number" aria-label="Find unit number"></label>
           <select id="level" aria-label="Filter by floor"><option value="">All floors</option></select>
@@ -39,9 +75,12 @@
           <button id="import">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden>
           <button id="static">Export visible units</button>
         </section>
+        </div>
         <div class="publish-bar"><div class="wrap">
           <span id="state" role="status"></span>
-          <button id="reset">Discard</button><button class="primary" id="publish" disabled>Publish changes</button>
+          <button id="reset">Discard</button><button id="save-draft" hidden>Save draft</button>
+          <button id="back" hidden>Back</button><button class="primary" id="next" hidden>Continue</button>
+          <button class="primary" id="publish" disabled>Publish changes</button>
         </div></div>
       </div>
     </main>
@@ -59,6 +98,7 @@
           <div class="fields">
             <label>Unit number<input name="number" required maxlength="6" pattern="[a-zA-Z0-9][a-zA-Z0-9\-]{0,5}" placeholder="101"></label>
             <label>Entry floor<select name="floor"></select></label>
+            <label id="building-label" hidden>Building<select name="building"></select></label>
             <label>Bedrooms<select name="beds"></select></label>
             <label>Bathrooms<input name="baths" type="number" min="0.5" max="5" step="0.5" required></label>
             <label>Square feet<input name="area" type="number" min="1" max="99999" required></label>
@@ -77,18 +117,52 @@
     <dialog class="panel" id="property-dialog" aria-labelledby="property-title">
       <form id="details">
         <div class="top"><h2 id="property-title">Property settings</h2><button type="button" aria-label="Close" data-cancel><span data-icon="close"></span></button></div>
+        <p id="create-note" hidden>Reserve a permanent URL and start a private draft. You can add the address and links before publishing.</p>
         <div class="fields">
           <label class="wide">Property name<input name="propertyName" maxlength="64" required placeholder="Birken Lofts"></label>
           <label class="wide">Public URL · sitemap.pub/<input name="slug" maxlength="48" required pattern="[a-z][a-z0-9\-]*" placeholder="birken-lofts"></label>
+          <label>Entry floors<input name="floorCount" type="number" min="1" max="99" required></label>
+          <label>Accent color<input name="accent" type="color"></label>
           <label class="wide">Street address<input name="address" maxlength="140" required></label>
           <label class="wide">Property website<input name="website" type="url" pattern="https://.*" required placeholder="https://…"></label>
           <label class="wide">Contact button URL<input name="contact" type="url" pattern="https://.*" required placeholder="https://…"></label>
-          <label>Entry floors<input name="floorCount" type="number" min="1" max="99" required></label>
-          <label>Accent color<input name="accent" type="color"></label>
           <label class="wide check" id="share-units"><input name="contactUnits" type="checkbox">Pass saved unit numbers to the contact URL (?units=…)</label>
         </div>
         <p id="settings-error" role="alert"></p>
         <div class="bottom"><button type="button" data-cancel>Cancel</button><button class="primary" id="save-settings">Save to draft</button></div>
+      </form>
+    </dialog>
+    <dialog id="crop-dialog" aria-labelledby="crop-title">
+      <div class="top"><h2 id="crop-title">Prepare drawings</h2><button aria-label="Close" data-cancel><span data-icon="close"></span></button></div>
+      <p id="crop-help">Drag around the drawing to keep. Review each page before importing. Source files stay in this browser.</p>
+      <div id="crop-tools">
+        <div class="page-bar"><button id="previous-page" aria-label="Previous page">‹</button><select id="page" aria-label="Source page"></select><button id="next-page" aria-label="Next page">›</button></div>
+        <div class="crop-fields"><label class="check"><input id="include" type="checkbox">Include</label>
+          <label id="page-floor">Assign to <select id="target-floor"></select></label>
+          <label id="page-name">Plan name <input id="target-name" maxlength="64"></label>
+          <button id="only-page">Only this page</button></div>
+        <canvas id="sheet" aria-label="Source drawing and crop"></canvas>
+        <div class="crop-fields"><button id="full">Reset crop</button><button id="copy-crop">Apply crop to all</button>
+          <label class="check" id="trim-option"><input type="checkbox" id="trim" checked>Trim white margins</label></div>
+      </div>
+      <p id="crop-status" role="status"></p>
+      <div class="bottom"><button data-cancel>Cancel</button><button class="primary" id="import-drawings">Import</button></div>
+    </dialog>
+    <dialog id="trace-dialog" aria-labelledby="trace-title">
+      <div class="top"><h2 id="trace-title">Trace positions</h2><button aria-label="Close" data-cancel><span data-icon="close"></span></button></div>
+      <p>Tap each corner in order. Name the outline with a unit number to match it later, or use a short position ID.</p>
+      <svg id="trace" viewBox="0 0 960 640" role="img" aria-label="Trace a unit on this map"></svg>
+      <div class="crop-fields"><label>Position <input id="outline-name" maxlength="6" placeholder="101"></label>
+        <button id="undo-point">Undo point</button><button id="save-shape" class="primary">Save outline</button></div>
+      <p id="trace-error" role="alert"></p>
+      <div class="bottom"><select id="outlines" aria-label="Saved positions"></select><button id="remove-shape">Remove</button><button data-cancel>Done</button></div>
+    </dialog>
+    <dialog class="panel" id="copy-dialog" aria-labelledby="copy-title">
+      <form id="copy-map"><div class="top"><h2 id="copy-title">Copy floor</h2><button type="button" aria-label="Close" data-cancel><span data-icon="close"></span></button></div>
+        <label>Copy map and outlines to<select id="copy-level"></select></label>
+        <label class="check"><input id="renumber" type="checkbox" checked>Update floor prefixes (e.g. 201 → 301)</label>
+        <p>This copies the artwork and positions only, not the inventory. Only floors without maps are available.</p>
+        <div class="bottom"><button type="button" data-cancel>Cancel</button><button class="primary">Copy floor</button></div>
       </form>
     </dialog>
     <dialog class="panel" id="embed-dialog" aria-labelledby="embed-title">

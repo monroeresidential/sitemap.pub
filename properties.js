@@ -1,5 +1,5 @@
 import { seed, preset } from './properties/birken-lofts/index.js';
-import { validId, validateCatalog } from './public/floor-plans/catalog.js';
+import { onLevel, validColor, validId, validateBuildings, validateCatalog, validateOutlines, validatePalette } from './public/floor-plans/catalog.js';
 
 export const primary = 'birken-lofts';
 const reserved = new Set(['admin','api','floor-plans','properties','cdn-cgi']);
@@ -16,26 +16,26 @@ export function permissions(env, email) {
 }
 
 export async function directory(bucket, access) {
-  const names = new Map([[primary, seed.property.name]]);
+  const names = new Map([[primary, { id: primary, name: seed.property.name }]]);
   let cursor;
   do {
     const page = await bucket.list({ prefix: 'catalogs/', include: ['customMetadata'], cursor });
     for (const item of page.objects) {
       const id = item.key.slice('catalogs/'.length, -'.json'.length);
-      names.set(id, item.customMetadata?.name || id);
+      names.set(id, { id, name: item.customMetadata?.name || id, unpublished: item.customMetadata?.status === 'draft' });
     }
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
-  return [...names].filter(([id]) => access.allows(id)).map(([id, name]) => ({ id, name }));
+  return [...names.values()].filter(({ id }) => access.allows(id));
 }
 
 export async function readCatalog(bucket, id) {
   const stored = await bucket.get(catalogKey(id));
   if (!stored && id !== primary) return null;
-  const { property, units } = stored ? await stored.json() : seed;
+  const { property, units, unpublished = false } = stored ? await stored.json() : seed;
   return {
     property: { ...property, id, preset: id === primary ? preset : undefined },
-    units, version: stored?.httpEtag ?? '"initial"',
+    units, unpublished, version: stored?.httpEtag ?? '"initial"',
   };
 }
 
@@ -52,17 +52,31 @@ function link(value) {
   return url.href;
 }
 
-export async function validatePublication(bucket, id, data, current) {
-  const { name, address, website, contact, accent, floorCount, plans, maps, contactUnits } = data.property;
+export async function validatePublication(bucket, id, data, current, unpublished) {
+  const { name, address, website, contact, accent, floorCount, plans, maps, logo, outlines, contactUnits } = data.property;
   if (!Number.isInteger(floorCount) || floorCount < 1 || floorCount > 99 || (id === primary && floorCount !== 4)) {
     throw new Error('Check the number of floors.');
   }
-  if (typeof accent !== 'string' || !/^#[0-9a-f]{6}$/i.test(accent)) throw new Error('Choose an accent color.');
-  const property = { name: label(name, 64), address: label(address, 140), website: link(website), contact: link(contact),
+  if (!validColor(accent)) throw new Error('Choose an accent color.');
+  const property = { name: label(name, 64), address: unpublished && !address ? '' : label(address, 140),
+    website: unpublished && !website ? '' : link(website), contact: unpublished && !contact ? '' : link(contact),
     accent, floorCount, plans: {}, maps: {} };
   const files = [];
   if (id !== primary) {
     property.contactUnits = contactUnits === true;
+    if (data.property.palette !== undefined) property.palette = validatePalette(data.property.palette);
+    const { site, buildings } = data.property;
+    if (site || buildings) {
+      if (typeof site !== 'string' || !mediaId.test(site)) throw new Error('Invalid site plan.');
+      property.site = site;
+      property.buildings = validateBuildings(buildings);
+      if (current?.site !== site) files.push(`${site}.webp`);
+    }
+    if (logo) {
+      if (typeof logo !== 'string' || !mediaId.test(logo)) throw new Error('Invalid logo.');
+      property.logo = logo;
+      if (current?.logo !== logo) files.push(`${logo}.webp`);
+    }
   }
   for (const [file, title] of Object.entries(plans)) {
     if (!mediaId.test(file)) throw new Error('Invalid plan file.');
@@ -76,16 +90,24 @@ export async function validatePublication(bucket, id, data, current) {
     property.maps[floor] = file;
     if (current?.maps[floor] !== file) files.push(`${file}.webp`);
   }
+  if (id !== primary) property.outlines = validateOutlines(outlines, property.maps);
   const units = validateCatalog(data.units, { ...property, preset: id === primary ? preset : undefined });
   for (let index = 0; index < files.length; index += 10) {
     const found = await Promise.all(files.slice(index, index + 10).map(file => bucket.head(mediaKey(id,file))));
     if (found.includes(null)) throw new Error('Upload each image to this property before publishing.');
   }
-  return { property, units };
+  return { property, units, unpublished };
 }
 
 export function published({ property, units }) {
   const visible = units.filter(unit => unit.visible);
   const plans = Object.fromEntries(visible.filter(unit => property.plans[unit.plan]).map(unit => [unit.plan, true]));
-  return { property: { ...property, plans }, units: visible };
+  const outlines = {};
+  for (const unit of visible) {
+    for (const floor of [unit.floor, unit.floor + 1]) {
+      const points = property.outlines?.[floor]?.[unit.slot];
+      if (points && onLevel(property,unit,floor)) (outlines[floor] ??= {})[unit.slot] = points;
+    }
+  }
+  return { property: { ...property, plans, outlines }, units: visible };
 }

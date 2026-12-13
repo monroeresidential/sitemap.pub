@@ -1,6 +1,9 @@
 import { areaLabel, bathLabel, bedrooms, byNumber, drawing, icon, media } from '../floor-plans/ui.js';
-import { floors, levels, levelName, onLevel, validateCatalog } from '../floor-plans/catalog.js';
+import { buildingIds, floors, levels, levelName, onLevel, validPin, validateCatalog } from '../floor-plans/catalog.js';
+import { validTetonUnit } from '../floor-plans/listings.js';
 import { upload } from './media.js';
+import { artwork, matchingPosition } from './artwork.js';
+import { columns, importKit, readInventory } from './imports.js';
 
 const get = id => document.getElementById(id);
 const dialog = get('unit-dialog');
@@ -14,13 +17,17 @@ let draft;
 let version;
 let editing;
 let changed = false;
+let unpublished = false;
+let step = '';
+const steps = ['maps','plans','units','review'];
 
 for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML = icon(node.dataset.icon, 18);
 bedrooms.forEach((label, index) => fields.beds.add(new Option(label, index)));
 
 function configure() {
   get('property-name').textContent = `${property.name} / Admin`;
-  get('map-upload').hidden = !!property.preset;
+  get('building-label').hidden = !property.buildings;
+  fields.building.replaceChildren(...buildingIds(property).map(key => new Option(`Building ${key}`,key)));
   const selected = get('level').value;
   get('level').replaceChildren(new Option('All floors',''));
   levels(property).forEach(floor => get('level').add(new Option(levelName(floor), floor)));
@@ -35,7 +42,7 @@ function configure() {
 
 function position(floor, slot) {
   if (!slot) return 'List only';
-  return property.preset ? `${floor}${slot.slice(1)}` : 'Pinned';
+  return property.preset ? `${floor}${slot.slice(1)}` : validPin(slot) ? 'Pinned' : slot;
 }
 
 function render() {
@@ -47,7 +54,7 @@ function render() {
   get('count').textContent = `${shown.length} of ${draft.length} units`;
   get('rows').innerHTML = shown.map(unit => `<div class="row">
     <button class="unit" data-edit="${unit.number}"><img width="51" height="51" loading="lazy" src="${drawing(property,unit,true,true)}" alt="">Unit ${unit.number}</button>
-    <span class="level">${levelName(unit.floor)}${unit.duplex ? ' · Duplex' : ''}</span>
+    <span class="level">${unit.building ? `Bldg ${unit.building} · ` : ''}${levelName(unit.floor)}${unit.duplex ? ' · Duplex' : ''}</span>
     <span class="layout">${bedrooms[unit.beds]} · ${bathLabel(unit)}</span>
     <span class="size">${areaLabel(unit)}</span>
     <span class="position">${position(unit.floor, unit.slot)}</span>
@@ -56,18 +63,130 @@ function render() {
   </div>`).join('') || '<p class="empty">No units match these filters.</p>';
 }
 
-function refresh(units) {
+function missingDetails() {
+  const missing = [];
+  if (!property.address) missing.push('street address');
+  if (!property.website) missing.push('website');
+  if (!property.contact) missing.push('contact URL');
+  if (unpublished && !draft.some(unit => unit.visible)) missing.push('a visible unit');
+  if (id === 'teton-flats' && !draft.every(validTetonUnit)) missing.push('unit numbers 1–72 without leading zeros in the correct buildings');
+  return missing;
+}
+
+async function review() {
+  get('review-url').textContent = `https://sitemap.pub/${id}/`;
+  const count = draft.filter(unit => unit.visible).length;
+  get('summary').textContent = `${Object.keys(property.maps).length} maps · ${Object.keys(property.plans).length} plans · ${count} of ${draft.length} units visible`;
+  const missing = missingDetails();
+  get('checks').textContent = missing.length ? `Before publishing, add: ${missing.join(', ')}.` : 'Review the map positions and unit details before publishing.';
+  get('logo').hidden = get('clear-logo').hidden = !property.logo;
+  if (property.logo) get('logo').src = media(property,property.logo,true);
+  await import('../floor-plans/index.js');
+  if (step !== 'review') return;
+  const preview = document.createElement('property-floor-plans');
+  preview.setAttribute('property',id);
+  preview.setAttribute('standalone','');
+  preview.previewCatalog = {property:{...property,adminPreview:true},units:draft};
+  get('site-preview').replaceChildren(preview);
+}
+
+function showStep(next, repaint = true) {
+  step = next;
+  get('title').textContent = step ? 'Property setup' : 'Unit manager';
+  get('setup').hidden = unpublished || !!property.preset;
+  get('setup').textContent = step ? 'Unit manager' : 'Property setup';
+  get('steps').hidden = !step;
+  get('view').hidden = get('embed').hidden = unpublished;
+  get('map-upload').hidden = !!step || !!property.preset;
+  get('save-draft').hidden = !unpublished;
+  get('save-draft').disabled = !changed;
+  get('publish').hidden = !!step && step !== 'review';
+  get('publish').textContent = unpublished ? 'Publish property' : 'Publish changes';
+  get('publish').disabled = (!changed && !unpublished) || missingDetails().length > 0;
+  get('next').hidden = !step || step === 'review';
+  get('back').hidden = !step || step === 'maps';
+  get('inventory').hidden = step !== 'units';
+  get('add').hidden = !!step && step !== 'units';
+  get('kit').hidden = !unpublished || !!(draft.length || Object.keys(property.maps).length || Object.keys(property.plans).length || property.site);
+  for (const button of get('steps').children) {
+    const name = button.dataset.step;
+    get(name).hidden = name !== (step || 'units');
+    button.setAttribute('aria-current',name === step ? 'step' : 'false');
+  }
+  if (!repaint) return;
+  get('site-preview').replaceChildren();
+  if (step === 'review') review();
+  if (step === 'plans' || step === 'maps') artwork(step,property,draft,endpoint,(units, paint) => {
+    configure();
+    refresh(units,paint);
+  });
+}
+
+function navigate(next) {
+  showStep(next);
+  history.replaceState(null,'',`${location.pathname}${next ? `#${next}` : ''}`);
+  window.scrollTo(0,0);
+}
+get('setup').onclick = () => navigate(step ? '' : 'maps');
+get('steps').onclick = event => { if (event.target.dataset.step) navigate(event.target.dataset.step); };
+get('next').onclick = () => navigate(steps[steps.indexOf(step)+1]);
+get('back').onclick = () => navigate(steps[steps.indexOf(step)-1]);
+get('review-settings').onclick = () => settings(false);
+get('clear-logo').onclick = () => { delete property.logo; refresh(draft); };
+get('add-logo').onclick = () => get('logo-file').click();
+get('logo-file').onchange = async event => {
+  if (!event.target.files.length) return;
+  get('workspace').inert = true;
+  try {
+    property.logo = await upload(endpoint,event.target.files[0],'logo');
+    refresh(draft);
+  } catch (error) { alert(error.message); }
+  finally { event.target.value = ''; get('workspace').inert = false; }
+};
+
+function refresh(units, repaint = true) {
   draft = validateCatalog(units,property).sort(byNumber);
   changed = JSON.stringify(original) !== JSON.stringify(draft) || JSON.stringify(originalProperty) !== JSON.stringify(property);
-  get('publish').disabled = !changed;
   get('reset').hidden = !changed;
-  get('state').textContent = changed ? 'Unpublished changes · Keep this tab open' : 'All changes published';
+  get('state').textContent = unpublished ? (changed ? 'Private draft · Unsaved changes' : 'Private draft saved') :
+    changed ? 'Unpublished changes · Keep this tab open' : 'All changes published';
+  showStep(step,repaint);
   render();
 }
 
+get('load-kit').onclick = () => get('kit-folder').click();
+get('kit-folder').onchange = async event => {
+  if (!event.target.files.length) return;
+  get('workspace').inert = true;
+  const progress = text => get('kit-report').textContent = text;
+  try {
+    const kit = await importKit(event.target.files,endpoint,property,progress);
+    property = kit.property;
+    configure();
+    refresh(kit.units);
+    progress(`Imported ${draft.length} units. Check the building and unit numbers before publishing. Save the draft to keep it.`);
+  } catch (error) { progress(`Package not added. ${error.message}`); }
+  finally { event.target.value = ''; get('workspace').inert = false; }
+};
+
+get('csv').onclick = () => get('csv-file').click();
+get('csv-file').onchange = async event => {
+  if (!event.target.files.length) return;
+  try {
+    const incoming = await readInventory(event.target.files[0],property,draft);
+    refresh([...draft,...incoming]);
+    get('inventory-result').textContent = `Added ${incoming.length} units to this draft.`;
+  } catch (error) { get('inventory-result').textContent = `No units added. ${error.message}`; }
+  finally { event.target.value = ''; }
+};
+get('template').onclick = () => download('units.csv',`${columns}\r\n`,'text/csv');
+
 function hint() {
   if (!get('pin').hidden) {
-    get('hint').textContent = 'Click the floor map to place a pin, or use the arrow keys to adjust it.';
+    const floor = Number(fields.floor.value);
+    const linked = fields.duplex.checked && property.outlines?.[floor+1]?.[fields.slot.value];
+    get('hint').textContent = linked ? `Linked to floors ${floor} and ${floor+1}.` :
+      'Choose an outline, or click the map to place a pin and use arrow keys to adjust it.';
     return;
   }
   const linked = onLevel(property, { floor: Number(fields.floor.value), slot: fields.slot.value, duplex: fields.duplex.checked }, 0);
@@ -77,28 +196,34 @@ function hint() {
 
 function slots(selected) {
   const floor = Number(fields.floor.value);
-  const occupied = new Set(draft.filter(unit => unit.number !== editing?.number && unit.floor === floor).map(unit => unit.slot));
+  const occupied = new Set(draft.filter(unit => unit.number !== editing?.number && onLevel(property,unit,floor) &&
+    (!property.buildings || unit.building === fields.building.value)).map(unit => unit.slot));
   fields.slot.replaceChildren(new Option('List only',''));
   get('pin').hidden = !property.maps[floor];
-  get('slot-label').hidden = !property.preset;
-  for (const slot of Object.keys(property.preset?.levels[floor] || {})) {
+  get('slot-label').hidden = !property.preset && !property.maps[floor];
+  for (const slot of Object.keys(property.preset?.levels[floor] ?? property.outlines?.[floor] ?? {})) {
     if (!occupied.has(slot)) fields.slot.add(new Option(position(floor,slot), slot));
   }
   if (property.maps[floor]) {
     get('pin-image').src = media(property,property.maps[floor],true);
-    setPin(selected);
+    setPin(occupied.has(selected) ? '' : selected);
   } else fields.slot.value = selected;
   hint();
 }
 
 function setPin(slot) {
-  fields.slot.replaceChildren(new Option('Pin',slot));
-  get('dot').hidden = !slot;
-  if (slot) {
+  fields.slot.querySelector('[data-pin]')?.remove();
+  get('dot').hidden = !validPin(slot);
+  if (validPin(slot)) {
+    const option = new Option('Pin',slot);
+    option.dataset.pin = '';
+    fields.slot.add(option);
     const [column,row] = slot.split(',').map(Number);
     get('dot').style.left = `${column/9.6}%`;
     get('dot').style.top = `${row/6.4}%`;
   }
+  fields.slot.value = slot;
+  hint();
 }
 function place(column,row) {
   setPin(`${Math.min(905,Math.max(55,Math.round(column)))},${Math.min(608,Math.max(32,Math.round(row)))}`);
@@ -112,7 +237,7 @@ get('place').onkeydown = event => {
   const movement = { ArrowUp:[0,-5], ArrowDown:[0,5], ArrowRight:[5,0], ArrowLeft:[-5,0] }[event.key];
   if (!movement) return;
   event.preventDefault();
-  const [column,row] = (fields.slot.value || '480,320').split(',').map(Number);
+  const [column,row] = (validPin(fields.slot.value) ? fields.slot.value : '480,320').split(',').map(Number);
   place(column+movement[0],row+movement[1]);
 };
 get('clear-pin').onclick = () => setPin('');
@@ -120,8 +245,13 @@ fields.plan.onchange = () => {
   get('preview').hidden = !fields.plan.value;
   if (fields.plan.value) get('preview').src = drawing(property,{plan:fields.plan.value},true,true);
 };
-fields.floor.onchange = () => slots(editing?.floor === Number(fields.floor.value) ? editing.slot : '');
-fields.duplex.onchange = fields.slot.onchange = hint;
+function matched() {
+  return matchingPosition(property,draft,Number(fields.floor.value),fields.number.value.toUpperCase(),fields.building.value || undefined);
+}
+fields.floor.onchange = fields.building.onchange = () => slots(editing?.floor === Number(fields.floor.value) ? editing.slot : matched());
+fields.number.onchange = () => { if (!editing && !fields.slot.value && matched()) setPin(matched()); };
+fields.duplex.onchange = hint;
+fields.slot.onchange = () => { get('dot').hidden = !validPin(fields.slot.value); hint(); };
 
 function edit(unit) {
   editing = unit;
@@ -129,6 +259,7 @@ function edit(unit) {
   get('delete').hidden = !unit;
   get('error').textContent = '';
   fields.number.value = unit?.number ?? '';
+  fields.building.value = unit?.building ?? fields.building.options[0]?.value ?? '';
   fields.floor.value = unit?.floor ?? (Number(get('level').value) || 1);
   fields.plan.value = unit?.plan ?? fields.plan.options[0]?.value ?? '';
   fields.beds.value = unit?.beds ?? 1;
@@ -157,7 +288,7 @@ document.querySelectorAll('[data-cancel]').forEach(button => button.onclick = ()
 get('editor').onsubmit = event => {
   event.preventDefault();
   const unit = {
-    number: fields.number.value.toUpperCase(), floor: Number(fields.floor.value),
+    number: fields.number.value.toUpperCase(), floor: Number(fields.floor.value), building: fields.building.value,
     slot: fields.slot.value, plan: fields.plan.value, beds: Number(fields.beds.value),
     baths: Number(fields.baths.value), area: Number(fields.area.value),
     duplex: fields.duplex.checked, visible: fields.visible.checked,
@@ -173,16 +304,17 @@ get('delete').onclick = () => {
   dialog.close();
 };
 get('reset').onclick = () => {
-  if (!confirm('Discard all changes since the last publication?')) return;
+  if (!confirm('Discard changes since the last save?')) return;
+  get('kit-report').textContent = get('inventory-result').textContent = '';
   property = structuredClone(originalProperty);
   configure();
   refresh(original);
 };
 
-function download(name, units) {
+function download(name, units, type = 'application/json') {
   const anchor = document.createElement('a');
   anchor.download = name;
-  anchor.href = URL.createObjectURL(new Blob([JSON.stringify(units, null, 2)], {type:'application/json'}));
+  anchor.href = URL.createObjectURL(new Blob([typeof units === 'string' ? units : JSON.stringify(units, null, 2)], {type}));
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
 }
@@ -202,30 +334,37 @@ get('file').onchange = async event => {
   event.target.value = '';
 };
 
-get('publish').onclick = async () => {
-  if (!draft.some(unit => unit.visible) && !confirm('Publish an empty unit list?')) return;
+get('publish').onclick = () => save(false);
+get('save-draft').onclick = () => save(true);
+async function save(privateSave) {
+  const launch = unpublished && !privateSave;
+  if (launch && !confirm(`Publish ${property.name} and its visible units at /${id}/?`)) return;
+  if (!privateSave && !draft.some(unit => unit.visible) && !confirm('Publish an empty unit list?')) return;
   get('workspace').inert = true;
   get('add').disabled = true;
-  get('state').textContent = 'Publishing…';
+  get('state').textContent = privateSave ? 'Saving…' : 'Publishing…';
   try {
-    const response = await fetch(`${endpoint}/catalog.json`, {
+    const response = await fetch(`${endpoint}/${privateSave ? 'draft' : 'catalog'}.json`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': version }, body: JSON.stringify({ property, units: draft }),
     });
     const result = await response.json();
-    if (!response.ok || !result.version) throw new Error(result.error || 'Could not publish.');
+    if (!response.ok || !result.version) throw new Error(result.error || 'Could not save.');
+    unpublished = privateSave;
     original = draft;
     originalProperty = structuredClone(property);
-    get('property').selectedOptions[0].textContent = property.name;
+    get('property').selectedOptions[0].textContent = `${property.name}${unpublished ? ' · Draft' : ''}`;
+    get('kit-report').textContent = get('inventory-result').textContent = '';
     version = result.version;
     refresh(original);
+    if (launch) { navigate(''); get('embed').click(); }
   } catch (error) {
-    get('state').textContent = 'Not published';
+    get('state').textContent = 'Not saved';
     alert(`Your draft is still open. ${error.message}`);
   } finally {
     get('workspace').inert = false;
     get('add').disabled = false;
   }
-};
+}
 window.addEventListener('beforeunload', event => {
   if (changed) event.preventDefault();
 });
@@ -251,9 +390,10 @@ get('copy').onclick = async () => {
 
 const details = get('details').elements;
 function settings(create) {
-  if (create && changed) return alert('Publish or discard changes before creating another property.');
+  if (create && changed) return alert('Save or discard changes before creating another property.');
   const current = create ? {} : property;
   details.slug.value = current.id || '';
+  details.slug.dataset.suggested = '';
   details.slug.disabled = !create;
   details.propertyName.value = current.name || '';
   details.address.value = current.address || '';
@@ -264,6 +404,8 @@ function settings(create) {
   details.floorCount.disabled = !!current.preset;
   details.contactUnits.checked = !!current.contactUnits;
   get('share-units').hidden = !!current.preset;
+  get('create-note').hidden = !create;
+  for (const key of ['address','website','contact']) details[key].required = !create && !unpublished;
   get('settings-error').textContent = '';
   get('save-settings').textContent = create ? 'Create property' : 'Save to draft';
   get('property-title').textContent = create ? 'New property' : 'Property settings';
@@ -271,6 +413,12 @@ function settings(create) {
 }
 get('create').onclick = () => settings(true);
 get('settings').onclick = () => settings(false);
+details.propertyName.oninput = () => {
+  if (!details.slug.disabled && details.slug.value === details.slug.dataset.suggested) {
+    details.slug.value = details.propertyName.value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48).replace(/-$/,'');
+    details.slug.dataset.suggested = details.slug.value;
+  }
+};
 get('details').onsubmit = async event => {
   event.preventDefault();
   const values = { name: details.propertyName.value.trim(), address: details.address.value.trim(),
@@ -278,6 +426,7 @@ get('details').onsubmit = async event => {
     floorCount: Number(details.floorCount.value), ...(!get('share-units').hidden ? {contactUnits:details.contactUnits.checked} : {}) };
   get('save-settings').disabled = true;
   try {
+    for (const key of ['website','contact']) if (values[key]) values[key] = new URL(values[key]).href;
     if (!details.slug.disabled) {
       const slug = details.slug.value;
       const response = await fetch(`/admin/properties/${slug}/catalog.json`, {
@@ -344,16 +493,18 @@ async function start() {
   }
   if (!id) return location.replace(`/admin/${properties[0].id}/`);
   if (!properties.some(item => item.id === id)) throw new Error('Unavailable');
-  properties.forEach(item => get('property').add(new Option(item.name,item.id)));
+  properties.forEach(item => get('property').add(new Option(`${item.name}${item.unpublished ? ' · Draft' : ''}`,item.id)));
   get('property').hidden = false;
   get('property').value = id;
   get('view').href = `/${id}/`;
-  get('view').hidden = false;
   const response = await fetch(`${endpoint}/catalog.json`, { cache: 'no-store' });
   if (!response.ok) throw new Error('Unavailable');
   const catalog = await response.json();
   originalProperty = catalog.property;
   property = structuredClone(originalProperty);
+  unpublished = catalog.unpublished;
+  const savedStep = location.hash.slice(1);
+  step = !property.preset && steps.includes(savedStep) ? savedStep : unpublished ? 'maps' : '';
   configure();
   version = catalog.version;
   original = validateCatalog(catalog.units,property).sort(byNumber);
