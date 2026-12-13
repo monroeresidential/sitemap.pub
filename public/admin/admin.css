@@ -80,6 +80,7 @@ dialog::backdrop { background: #201a15a8; }
 #clear-pin { margin-top: 6px; padding: 5px 10px; }
 .image img { width: 100%; height: 252px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line); padding: 14px; margin-bottom: 14px; }
 .body .check { display: flex; align-items: center; min-height: 42px; gap: 9px; }
+#share-units { display: flex; align-items: center; gap: 8px; }
 .check input { accent-color: var(--rust); width: 18px; height: 18px; margin: 0; flex: none; }
 #hint { grid-column: 1/-1; }
 #error, #delete { color: #9e301b; }

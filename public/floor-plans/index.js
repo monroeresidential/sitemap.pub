@@ -44,7 +44,7 @@ function layout(standalone, units, property) {
   const saved = `<button class="saved" data-saved>${icon('heart',21)}<span>Saved</span> <span class="count"></span></button>`;
   const choices = field => [...new Set(units.map(unit => unit[field]))].sort((left, right) => left - right);
   return `${standalone ? `<header><div class="wrap">${brand(property)}<div class="actions">${saved}
-      <a class="cta" href="${escapeHTML(property.contact)}">Contact us ${icon('out',17)}</a></div></div></header>
+      <a class="cta" data-inquiry>Contact us ${icon('out',17)}</a></div></div></header>
       <div class="hero"><div class="wrap"><h1>Floor Plans</h1>
         <p>${icon('pin',18)}${escapeHTML(property.address)}</p></div></div>` : ''}
     <div class="wrap explorer">
@@ -174,7 +174,7 @@ class PropertyFloorPlans extends HTMLElement {
     this.find('.cards').innerHTML = visible.length ? visible.map(unit => card(this.property, unit)).join('') : `
       <div class="empty"><h3>No matching units on this level</h3>
         ${nextFloor ? `<button class="cta" data-floor="${nextFloor}">See matches on Floor ${nextFloor}</button>` :
-          filters.length ? '<button class="cta" data-reset>Show all units on this floor</button>' : `<a class="cta" href="${escapeHTML(this.property.contact)}">Contact us</a>`}</div>`;
+          filters.length ? '<button class="cta" data-reset>Show all units on this floor</button>' : '<a class="cta" data-inquiry>Contact us</a>'}</div>`;
     this.renderSaved();
   }
 
@@ -234,14 +234,26 @@ class PropertyFloorPlans extends HTMLElement {
   }
 
   renderSaved() {
+    const share = this.property.contactUnits || this.property.preset?.contactUnits;
     const dialog = this.find('.saved-dialog');
+    const saved = this.units.filter(unit => this.saved.has(unit.number));
     this.find('.count').textContent = `(${this.saved.size})`;
     this.find('.saved').setAttribute('aria-label', `Saved units (${this.saved.size})`);
     if (dialog.open) {
+      const inquiry = share && saved.length ?
+        `<a class="cta" data-inquiry>Ask about ${saved.length === 1 ? 'this unit' : 'saved units'} ${icon('arrow',17)}</a>` : '';
       dialog.innerHTML = `<div class="dialog-title"><h2>Saved units</h2><button data-close aria-label="Close saved units">${icon('close')}</button></div>
-        ${this.saved.size ? this.units.filter(unit => this.saved.has(unit.number)).map(unit => card(this.property, unit)).join('') :
+        ${inquiry}${saved.length ? saved.map(unit => card(this.property, unit)).join('') :
           `<div class="empty">${icon('heart',32)}<h3>No saved units yet</h3><p>Use the heart on a unit to save it here.</p><button class="cta" data-close>Explore units</button></div>`}`;
     }
+    this.all('[data-inquiry]').forEach(link => {
+      if (!this.property.contact) { link.hidden = true; return; }
+      const url = new URL(this.property.contact);
+      const numbers = new Set(saved.map(unit => unit.number));
+      if (link.dataset.inquiry) numbers.add(link.dataset.inquiry);
+      if (share && numbers.size) url.searchParams.set('units', [...numbers].join(','));
+      link.href = url.href;
+    });
     this.all('[data-save]').forEach(button => {
       const saved = this.saved.has(button.dataset.save);
       button.setAttribute('aria-pressed', saved);
@@ -281,7 +293,7 @@ class PropertyFloorPlans extends HTMLElement {
         <div class="specs">
           <span>${icon('bed')}${bedrooms[unit.beds]}</span><span>${icon('bath')}${bathLabel(unit)}</span><span>${icon('size')}${areaLabel(unit)}</span>
         </div>
-        <a class="cta" href="${escapeHTML(this.property.contact)}">Contact us ${icon('out',18)}</a>
+        <a class="cta" data-inquiry="${number}">Contact us ${icon('out',18)}</a>
         <a class="download" download="${this.property.id}-${number}.webp" href="${drawing(this.property,unit)}">${icon('download',18)}Download floor plan</a>
       </div>`;
     const link = dialog.querySelector('.download');

@@ -262,6 +262,8 @@ function settings(create) {
   details.accent.value = current.accent || '#a44930';
   details.floorCount.value = current.floorCount || 1;
   details.floorCount.disabled = !!current.preset;
+  details.contactUnits.checked = !!current.contactUnits;
+  get('share-units').hidden = !!current.preset;
   get('settings-error').textContent = '';
   get('save-settings').textContent = create ? 'Create property' : 'Save to draft';
   get('property-title').textContent = create ? 'New property' : 'Property settings';
@@ -273,7 +275,7 @@ get('details').onsubmit = async event => {
   event.preventDefault();
   const values = { name: details.propertyName.value.trim(), address: details.address.value.trim(),
     website: details.website.value, contact: details.contact.value, accent: details.accent.value,
-    floorCount: Number(details.floorCount.value) };
+    floorCount: Number(details.floorCount.value), ...(!get('share-units').hidden ? {contactUnits:details.contactUnits.checked} : {}) };
   get('save-settings').disabled = true;
   try {
     if (!details.slug.disabled) {

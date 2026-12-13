@@ -42,6 +42,7 @@ const typical = {
 
 export const preset = {
   levels: [basement, first, typical, typical, typical],
+  contactUnits: true,
   street: 'W ONTARIO ST',
   alley: '20′ ALLEY',
   amenities: [[335,604,'Fitness'], [521,492,'Lounge'], [714,611,'TV lounge'], [752,269,'Courtyard']],

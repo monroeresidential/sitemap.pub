@@ -53,7 +53,7 @@ function link(value) {
 }
 
 export async function validatePublication(bucket, id, data, current) {
-  const { name, address, website, contact, accent, floorCount, plans, maps } = data.property;
+  const { name, address, website, contact, accent, floorCount, plans, maps, contactUnits } = data.property;
   if (!Number.isInteger(floorCount) || floorCount < 1 || floorCount > 99 || (id === primary && floorCount !== 4)) {
     throw new Error('Check the number of floors.');
   }
@@ -61,6 +61,9 @@ export async function validatePublication(bucket, id, data, current) {
   const property = { name: label(name, 64), address: label(address, 140), website: link(website), contact: link(contact),
     accent, floorCount, plans: {}, maps: {} };
   const files = [];
+  if (id !== primary) {
+    property.contactUnits = contactUnits === true;
+  }
   for (const [file, title] of Object.entries(plans)) {
     if (!mediaId.test(file)) throw new Error('Invalid plan file.');
     property.plans[file] = label(title, 64);

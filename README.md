@@ -28,6 +28,10 @@ The hosted URL is `https://sitemap.pub/birken-lofts/`. The plugin omits the host
 
 [Desktop embed](docs/desktop.png) · [Mobile embed](docs/mobile.png) · [Hosted page](docs/hosted.png)
 
+### Saved units and contact forms
+
+Hearts toggle the property’s saved unit numbers in this browser (`floor-plans:<slug>:saved`, a JSON array of strings). Saving does not send an inquiry. Birken opts in with `preset.contactUnits`: **Contact us** and the saved list’s inquiry link carry a comma-separated `units` query parameter before `#contact`. A unit detail link also includes the current unit without saving it. The receiving site should preserve this parameter during navigation, check the numbers against the public catalog, and offer an editable draft only. A regular contact link on the embedded site can use that site’s local favorites instead. Browser storage is not shared between the property website and sitemap.pub.
+
 ## Manage properties
 
 1. At `/admin/`, portfolio administrators can use **New property**. Choose a permanent lowercase slug, address, website, contact URL, floor count, and an accent with good white-text contrast. Creation immediately reserves `/<slug>/` and creates an empty catalog. The service root currently redirects to Birken Lofts.
